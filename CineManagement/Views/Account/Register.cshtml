@@ -1,0 +1,132 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "_Layout";
+}
+
+<div class="flex items-center justify-center py-6 md:py-12">
+    <div class="w-full max-w-xl">
+        <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-[0_18px_45px_-15px_rgba(15,23,42,0.12)] relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-rose-50 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-16 -bottom-16 h-40 w-40 rounded-full bg-amber-50 blur-2xl pointer-events-none"></div>
+
+            <!-- Header -->
+            <div class="text-center mb-8 relative z-10">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 text-white shadow-md shadow-rose-600/20">
+                    <i class="ph-bold ph-user-plus text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-black tracking-tight text-slate-900">Đăng ký tài khoản mới</h1>
+                <p class="mt-1.5 text-xs text-slate-500">Trải nghiệm đặt vé trực tuyến nhận mã QR và nhiều ưu đãi thành viên</p>
+            </div>
+
+            <!-- Form -->
+            <form asp-action="Register" method="post" class="space-y-4 relative z-10">
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 flex items-start gap-2" role="alert">
+                        <i class="ph-bold ph-warning-circle text-base shrink-0 mt-0.5 text-rose-600"></i>
+                        <div>@Html.ValidationSummary(true)</div>
+                    </div>
+                }
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label asp-for="FullName" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Họ và tên</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-user text-base"></i>
+                            </div>
+                            <input asp-for="FullName"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all"
+                                   placeholder="Nguyễn Văn A" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="Email" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Địa chỉ Email</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-envelope-simple text-base"></i>
+                            </div>
+                            <input asp-for="Email" type="email" maxlength="100"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all"
+                                   placeholder="name@example.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="PhoneNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Số điện thoại</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-phone text-base"></i>
+                            </div>
+                            <input asp-for="PhoneNumber" type="tel" maxlength="12" inputmode="numeric"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all"
+                                   placeholder="0901234567" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="DateOfBirth" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Ngày sinh</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-calendar-blank text-base"></i>
+                            </div>
+                            <input asp-for="DateOfBirth" type="date"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all" />
+                        </div>
+                        <span asp-validation-for="DateOfBirth" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="Password" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Mật khẩu</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-lock-key text-base"></i>
+                            </div>
+                            <input asp-for="Password" type="password"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all"
+                                   placeholder="Tối thiểu 6 ký tự" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="ConfirmPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Xác nhận mật khẩu</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="ph ph-shield-check text-base"></i>
+                            </div>
+                            <input asp-for="ConfirmPassword" type="password"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition-all"
+                                   placeholder="Nhập lại mật khẩu" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 py-3 text-sm font-bold text-white shadow-md shadow-rose-600/20 transition-all mt-6 cursor-pointer">
+                    <i class="ph-bold ph-user-plus text-base"></i>
+                    Đăng ký tài khoản
+                </button>
+            </form>
+
+            <div class="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500 relative z-10">
+                <p>
+                    Đã có tài khoản?
+                    <a asp-action="Login" class="font-bold text-rose-600 hover:text-rose-700 transition-colors ml-1">
+                        Đăng nhập ngay
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,694 @@
+@{
+    var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAct = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    bool IsNavActive(string ctrl, string? act = null) =>
+        string.Equals(currentCtrl, ctrl, StringComparison.OrdinalIgnoreCase) &&
+        (act == null || string.Equals(currentAct, act, StringComparison.OrdinalIgnoreCase));
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Quản trị | CineStar Cinema</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <style>
+        .min-w-0 { min-width: 0 !important; }
+
+        /* Skip to main content (Keyboard Accessibility) */
+        .skip-link {
+            position: absolute;
+            top: -48px;
+            left: 16px;
+            z-index: 2000;
+            background: var(--cm-primary);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: top 0.15s ease;
+        }
+        .skip-link:focus {
+            top: 12px;
+            color: #fff;
+            outline: 2px solid #0f172a;
+            outline-offset: 2px;
+        }
+
+        /* Sidebar Navigation (Minimalist Linear / Stripe style) */
+        .sidebar {
+            width: 236px;
+            height: 100vh;
+            overflow: hidden;
+            background: #0F172A;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1050;
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            color: #F8FAFC;
+            font-weight: 700;
+            font-size: 0.98rem;
+            letter-spacing: -0.01em;
+            padding: 0.85rem 1.15rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-brand-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #E11D48;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-nav {
+            flex-wrap: nowrap !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+            padding-bottom: 1rem;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 5px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border-radius: 999px;
+        }
+        .sidebar-nav::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748B;
+            padding: 0.85rem 1.15rem 0.3rem;
+            margin: 0;
+        }
+
+        .sidebar .nav-link {
+            color: #CBD5E1;
+            border-radius: 7px;
+            margin: 1px 8px;
+            padding: 0.48rem 0.75rem;
+            font-size: 0.84rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            border-left: 2px solid transparent;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #FFFFFF;
+        }
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.09);
+            color: #FFFFFF;
+            font-weight: 600;
+            border-left-color: #E11D48;
+        }
+        .sidebar .nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+        .sidebar .nav-link.active i {
+            color: #FB7185;
+            opacity: 1;
+        }
+
+        .sidebar-pos-cta {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            color: #F8FAFC !important;
+            font-weight: 600 !important;
+            margin: 4px 8px 6px !important;
+        }
+        .sidebar-pos-cta:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #FFFFFF !important;
+        }
+
+        .sidebar-footer {
+            background: #0B1120;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.8rem 0.9rem;
+        }
+
+        /* Main Content & Clean Topbar */
+        .main-content {
+            margin-left: 236px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            height: 56px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--cm-admin-border);
+            padding: 0 1.5rem;
+        }
+
+        /* Responsive Mobile Drawer */
+        @@media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.45);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(12, 14, 22, 0.55);
+                backdrop-filter: blur(2px);
+                z-index: 1040;
+            }
+            .sidebar-backdrop.show {
+                display: block;
+            }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="cm-admin-body">
+    <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar()" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="sidebar d-flex flex-column" aria-label="Menu điều hướng quản trị">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between">
+            <a asp-controller="Admin" asp-action="Dashboard" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+                <span class="sidebar-brand-icon"><i class="bi bi-film"></i></span>
+                <span>Cine<span style="color:#fb7185;">Star</span> Admin</span>
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-light d-lg-none p-1" onclick="toggleSidebar()" aria-label="Đóng menu điều hướng">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="nav flex-column flex-nowrap mt-2 flex-grow-1 overflow-y-auto overflow-x-hidden sidebar-nav" style="min-height: 0;" aria-label="Danh mục chức năng">
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="sidebar-section-label">Thống kê &amp; Giám sát</div>
+                <a class="nav-link @(IsNavActive("Admin", "Dashboard") ? "active" : "")"
+                   aria-current="@(IsNavActive("Admin", "Dashboard") ? "page" : null)"
+                   asp-controller="Admin" asp-action="Dashboard">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard Tổng quan</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Admin", "Reports") ? "active" : "")"
+                   aria-current="@(IsNavActive("Admin", "Reports") ? "page" : null)"
+                   asp-controller="Admin" asp-action="Reports">
+                    <i class="bi bi-graph-up-arrow"></i><span>Báo cáo &amp; Doanh thu</span>
+                </a>
+
+                <div class="sidebar-section-label">Hạ tầng Chuỗi Rạp</div>
+                <a class="nav-link @(IsNavActive("Cinema") ? "active" : "")"
+                   aria-current="@(IsNavActive("Cinema") ? "page" : null)"
+                   asp-controller="Cinema" asp-action="Index">
+                    <i class="bi bi-buildings"></i><span>Cụm rạp chi nhánh</span>
+                </a>
+                <a class="nav-link @(IsNavActive("ScreeningRoom") && !IsNavActive("ScreeningRoom", "SeatTypes") ? "active" : "")"
+                   aria-current="@(IsNavActive("ScreeningRoom") && !IsNavActive("ScreeningRoom", "SeatTypes") ? "page" : null)"
+                   asp-controller="ScreeningRoom" asp-action="Index">
+                    <i class="bi bi-grid-1x2"></i><span>Phòng chiếu &amp; Sơ đồ 2D</span>
+                </a>
+                <a class="nav-link @(IsNavActive("ScreeningRoom", "SeatTypes") ? "active" : "")"
+                   aria-current="@(IsNavActive("ScreeningRoom", "SeatTypes") ? "page" : null)"
+                   asp-controller="ScreeningRoom" asp-action="SeatTypes">
+                    <i class="bi bi-grid-3x3-gap"></i><span>Cấu hình Hạng ghế</span>
+                </a>
+
+                <div class="sidebar-section-label">Nội dung &amp; Lịch chiếu</div>
+                <a class="nav-link @(IsNavActive("Movie") ? "active" : "")"
+                   aria-current="@(IsNavActive("Movie") ? "page" : null)"
+                   asp-controller="Movie" asp-action="Index">
+                    <i class="bi bi-film"></i><span>Danh mục Phim</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Genre") ? "active" : "")"
+                   aria-current="@(IsNavActive("Genre") ? "page" : null)"
+                   asp-controller="Genre" asp-action="Index">
+                    <i class="bi bi-tags"></i><span>Thể loại phim</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Showtime") ? "active" : "")"
+                   aria-current="@(IsNavActive("Showtime") ? "page" : null)"
+                   asp-controller="Showtime" asp-action="Index">
+                    <i class="bi bi-calendar-event"></i><span>Quản lý Lịch chiếu</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Food") ? "active" : "")"
+                   aria-current="@(IsNavActive("Food") ? "page" : null)"
+                   asp-controller="Food" asp-action="Index">
+                    <i class="bi bi-cup-straw"></i><span>Bắp nước F&amp;B</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Admin", "Vouchers") ? "active" : "")"
+                   aria-current="@(IsNavActive("Admin", "Vouchers") ? "page" : null)"
+                   asp-controller="Admin" asp-action="Vouchers">
+                    <i class="bi bi-ticket-detailed"></i><span>Voucher Khuyến mãi</span>
+                </a>
+
+                <div class="sidebar-section-label">Vận hành &amp; Nhân sự</div>
+                <a class="nav-link sidebar-pos-cta @(IsNavActive("Counter") ? "active" : "")"
+                   asp-controller="Counter" asp-action="Index">
+                    <i class="bi bi-shop"></i><span>Cổng Quầy POS Bán Vé</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Admin", "Bookings") ? "active" : "")"
+                   aria-current="@(IsNavActive("Admin", "Bookings") ? "page" : null)"
+                   asp-controller="Admin" asp-action="Bookings">
+                    <i class="bi bi-ticket-perforated"></i><span>Quản lý Đặt vé</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Staff") ? "active" : "")"
+                   aria-current="@(IsNavActive("Staff") ? "page" : null)"
+                   asp-controller="Staff" asp-action="Index">
+                    <i class="bi bi-people"></i><span>Nhân sự &amp; Tài khoản</span>
+                </a>
+                <a class="nav-link @(IsNavActive("Admin", "Reviews") ? "active" : "")"
+                   aria-current="@(IsNavActive("Admin", "Reviews") ? "page" : null)"
+                   asp-controller="Admin" asp-action="Reviews">
+                    <i class="bi bi-chat-square-quote"></i><span>Đánh giá của khách</span>
+                </a>
+            }
+            else
+            {
+                <div class="sidebar-section-label">Cổng Vận Hành Quầy Vé POS</div>
+                <a class="nav-link sidebar-pos-cta py-2" asp-controller="Counter" asp-action="Index">
+                    <i class="bi bi-shop fs-5"></i><span>Quầy POS Bán &amp; Đổi Vé</span>
+                </a>
+                <div class="px-3 py-2 text-white-50 small">
+                    <i class="bi bi-shield-check text-success me-1"></i>Tài khoản Nhân viên POS được cấp quyền bán vé tại quầy và in vé. Các phân hệ cấu hình và doanh thu được bảo mật.
+                </div>
+            }
+        </nav>
+
+        <div class="mt-auto sidebar-footer">
+            <div class="d-flex align-items-center text-white mb-2">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle me-2 flex-shrink-0" style="width:34px;height:34px;background:rgba(225,29,72,0.22);color:#fb7185;">
+                    <i class="bi bi-person-fill"></i>
+                </span>
+                <div class="text-truncate">
+                    <div class="small fw-semibold text-truncate">@User.Identity?.Name</div>
+                    <div class="text-white-50" style="font-size: 0.72rem;">@(User.IsInRole("Admin") ? "Quản trị viên" : "Nhân viên quầy POS")</div>
+                </div>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <header class="topbar d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Mở menu điều hướng">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <span class="fw-bold text-dark text-truncate" style="font-size: 0.95rem;">@ViewData["Title"]</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <a asp-controller="Counter" asp-action="Index" class="btn btn-sm btn-primary fw-semibold shadow-sm px-3">
+                    <i class="bi bi-shop me-1"></i><span class="d-none d-sm-inline">Quầy vé POS</span><span class="d-sm-none">POS</span>
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right me-1"></i><span class="d-none d-md-inline">Website Khách</span>
+                </a>
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-sm btn-light border" aria-label="Hồ sơ cá nhân">
+                    <i class="bi bi-person me-1"></i><span class="d-none d-md-inline">Hồ sơ</span>
+                </a>
+            </div>
+        </header>
+
+        <main id="main-content" class="p-3 p-md-4 flex-grow-1">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.toggle('show');
+            backdrop.classList.toggle('show');
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.getElementById('adminSidebar');
+                if (sidebar && sidebar.classList.contains('show')) toggleSidebar();
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@* [v1-draft-001] Scheduled for refactor *@
+@* [v1-draft-002] Scheduled for refactor *@
+@* [v1-draft-003] Scheduled for refactor *@
+@* [v1-draft-004] Scheduled for refactor *@
+@* [v1-draft-005] Scheduled for refactor *@
+@* [v1-draft-006] Scheduled for refactor *@
+@* [v1-draft-007] Scheduled for refactor *@
+@* [v1-draft-008] Scheduled for refactor *@
+@* [v1-draft-009] Scheduled for refactor *@
+@* [v1-draft-010] Scheduled for refactor *@
+@* [v1-draft-011] Scheduled for refactor *@
+@* [v1-draft-012] Scheduled for refactor *@
+@* [v1-draft-013] Scheduled for refactor *@
+@* [v1-draft-014] Scheduled for refactor *@
+@* [v1-draft-015] Scheduled for refactor *@
+@* [v1-draft-016] Scheduled for refactor *@
+@* [v1-draft-017] Scheduled for refactor *@
+@* [v1-draft-018] Scheduled for refactor *@
+@* [v1-draft-019] Scheduled for refactor *@
+@* [v1-draft-020] Scheduled for refactor *@
+@* [v1-draft-021] Scheduled for refactor *@
+@* [v1-draft-022] Scheduled for refactor *@
+@* [v1-draft-023] Scheduled for refactor *@
+@* [v1-draft-024] Scheduled for refactor *@
+@* [v1-draft-025] Scheduled for refactor *@
+@* [v1-draft-026] Scheduled for refactor *@
+@* [v1-draft-027] Scheduled for refactor *@
+@* [v1-draft-028] Scheduled for refactor *@
+@* [v1-draft-029] Scheduled for refactor *@
+@* [v1-draft-030] Scheduled for refactor *@
+@* [v1-draft-031] Scheduled for refactor *@
+@* [v1-draft-032] Scheduled for refactor *@
+@* [v1-draft-033] Scheduled for refactor *@
+@* [v1-draft-034] Scheduled for refactor *@
+@* [v1-draft-035] Scheduled for refactor *@
+@* [v1-draft-036] Scheduled for refactor *@
+@* [v1-draft-037] Scheduled for refactor *@
+@* [v1-draft-038] Scheduled for refactor *@
+@* [v1-draft-039] Scheduled for refactor *@
+@* [v1-draft-040] Scheduled for refactor *@
+@* [v1-draft-041] Scheduled for refactor *@
+@* [v1-draft-042] Scheduled for refactor *@
+@* [v1-draft-043] Scheduled for refactor *@
+@* [v1-draft-044] Scheduled for refactor *@
+@* [v1-draft-045] Scheduled for refactor *@
+@* [v1-draft-046] Scheduled for refactor *@
+@* [v1-draft-047] Scheduled for refactor *@
+@* [v1-draft-048] Scheduled for refactor *@
+@* [v1-draft-049] Scheduled for refactor *@
+@* [v1-draft-050] Scheduled for refactor *@
+@* [v1-draft-051] Scheduled for refactor *@
+@* [v1-draft-052] Scheduled for refactor *@
+@* [v1-draft-053] Scheduled for refactor *@
+@* [v1-draft-054] Scheduled for refactor *@
+@* [v1-draft-055] Scheduled for refactor *@
+@* [v1-draft-056] Scheduled for refactor *@
+@* [v1-draft-057] Scheduled for refactor *@
+@* [v1-draft-058] Scheduled for refactor *@
+@* [v1-draft-059] Scheduled for refactor *@
+@* [v1-draft-060] Scheduled for refactor *@
+@* [v1-draft-061] Scheduled for refactor *@
+@* [v1-draft-062] Scheduled for refactor *@
+@* [v1-draft-063] Scheduled for refactor *@
+@* [v1-draft-064] Scheduled for refactor *@
+@* [v1-draft-065] Scheduled for refactor *@
+@* [v1-draft-066] Scheduled for refactor *@
+@* [v1-draft-067] Scheduled for refactor *@
+@* [v1-draft-068] Scheduled for refactor *@
+@* [v1-draft-069] Scheduled for refactor *@
+@* [v1-draft-070] Scheduled for refactor *@
+@* [v1-draft-071] Scheduled for refactor *@
+@* [v1-draft-072] Scheduled for refactor *@
+@* [v1-draft-073] Scheduled for refactor *@
+@* [v1-draft-074] Scheduled for refactor *@
+@* [v1-draft-075] Scheduled for refactor *@
+@* [v1-draft-076] Scheduled for refactor *@
+@* [v1-draft-077] Scheduled for refactor *@
+@* [v1-draft-078] Scheduled for refactor *@
+@* [v1-draft-079] Scheduled for refactor *@
+@* [v1-draft-080] Scheduled for refactor *@
+@* [v1-draft-081] Scheduled for refactor *@
+@* [v1-draft-082] Scheduled for refactor *@
+@* [v1-draft-083] Scheduled for refactor *@
+@* [v1-draft-084] Scheduled for refactor *@
+@* [v1-draft-085] Scheduled for refactor *@
+@* [v1-draft-086] Scheduled for refactor *@
+@* [v1-draft-087] Scheduled for refactor *@
+@* [v1-draft-088] Scheduled for refactor *@
+@* [v1-draft-089] Scheduled for refactor *@
+@* [v1-draft-090] Scheduled for refactor *@
+@* [v1-draft-091] Scheduled for refactor *@
+@* [v1-draft-092] Scheduled for refactor *@
+@* [v1-draft-093] Scheduled for refactor *@
+@* [v1-draft-094] Scheduled for refactor *@
+@* [v1-draft-095] Scheduled for refactor *@
+@* [v1-draft-096] Scheduled for refactor *@
+@* [v1-draft-097] Scheduled for refactor *@
+@* [v1-draft-098] Scheduled for refactor *@
+@* [v1-draft-099] Scheduled for refactor *@
+@* [v1-draft-100] Scheduled for refactor *@
+@* [v1-draft-101] Scheduled for refactor *@
+@* [v1-draft-102] Scheduled for refactor *@
+@* [v1-draft-103] Scheduled for refactor *@
+@* [v1-draft-104] Scheduled for refactor *@
+@* [v1-draft-105] Scheduled for refactor *@
+@* [v1-draft-106] Scheduled for refactor *@
+@* [v1-draft-107] Scheduled for refactor *@
+@* [v1-draft-108] Scheduled for refactor *@
+@* [v1-draft-109] Scheduled for refactor *@
+@* [v1-draft-110] Scheduled for refactor *@
+@* [v1-draft-111] Scheduled for refactor *@
+@* [v1-draft-112] Scheduled for refactor *@
+@* [v1-draft-113] Scheduled for refactor *@
+@* [v1-draft-114] Scheduled for refactor *@
+@* [v1-draft-115] Scheduled for refactor *@
+@* [v1-draft-116] Scheduled for refactor *@
+@* [v1-draft-117] Scheduled for refactor *@
+@* [v1-draft-118] Scheduled for refactor *@
+@* [v1-draft-119] Scheduled for refactor *@
+@* [v1-draft-120] Scheduled for refactor *@
+@* [v1-draft-121] Scheduled for refactor *@
+@* [v1-draft-122] Scheduled for refactor *@
+@* [v1-draft-123] Scheduled for refactor *@
+@* [v1-draft-124] Scheduled for refactor *@
+@* [v1-draft-125] Scheduled for refactor *@
+@* [v1-draft-126] Scheduled for refactor *@
+@* [v1-draft-127] Scheduled for refactor *@
+@* [v1-draft-128] Scheduled for refactor *@
+@* [v1-draft-129] Scheduled for refactor *@
+@* [v1-draft-130] Scheduled for refactor *@
+@* [v1-draft-131] Scheduled for refactor *@
+@* [v1-draft-132] Scheduled for refactor *@
+@* [v1-draft-133] Scheduled for refactor *@
+@* [v1-draft-134] Scheduled for refactor *@
+@* [v1-draft-135] Scheduled for refactor *@
+@* [v1-draft-136] Scheduled for refactor *@
+@* [v1-draft-137] Scheduled for refactor *@
+@* [v1-draft-138] Scheduled for refactor *@
+@* [v1-draft-139] Scheduled for refactor *@
+@* [v1-draft-140] Scheduled for refactor *@
+@* [v1-draft-141] Scheduled for refactor *@
+@* [v1-draft-142] Scheduled for refactor *@
+@* [v1-draft-143] Scheduled for refactor *@
+@* [v1-draft-144] Scheduled for refactor *@
+@* [v1-draft-145] Scheduled for refactor *@
+@* [v1-draft-146] Scheduled for refactor *@
+@* [v1-draft-147] Scheduled for refactor *@
+@* [v1-draft-148] Scheduled for refactor *@
+@* [v1-draft-149] Scheduled for refactor *@
+@* [v1-draft-150] Scheduled for refactor *@
+@* [v1-draft-151] Scheduled for refactor *@
+@* [v1-draft-152] Scheduled for refactor *@
+@* [v1-draft-153] Scheduled for refactor *@
+@* [v1-draft-154] Scheduled for refactor *@
+@* [v1-draft-155] Scheduled for refactor *@
+@* [v1-draft-156] Scheduled for refactor *@
+@* [v1-draft-157] Scheduled for refactor *@
+@* [v1-draft-158] Scheduled for refactor *@
+@* [v1-draft-159] Scheduled for refactor *@
+@* [v1-draft-160] Scheduled for refactor *@
+@* [v1-draft-161] Scheduled for refactor *@
+@* [v1-draft-162] Scheduled for refactor *@
+@* [v1-draft-163] Scheduled for refactor *@
+@* [v1-draft-164] Scheduled for refactor *@
+@* [v1-draft-165] Scheduled for refactor *@
+@* [v1-draft-166] Scheduled for refactor *@
+@* [v1-draft-167] Scheduled for refactor *@
+@* [v1-draft-168] Scheduled for refactor *@
+@* [v1-draft-169] Scheduled for refactor *@
+@* [v1-draft-170] Scheduled for refactor *@
+@* [v1-draft-171] Scheduled for refactor *@
+@* [v1-draft-172] Scheduled for refactor *@
+@* [v1-draft-173] Scheduled for refactor *@
+@* [v1-draft-174] Scheduled for refactor *@
+@* [v1-draft-175] Scheduled for refactor *@
+@* [v1-draft-176] Scheduled for refactor *@
+@* [v1-draft-177] Scheduled for refactor *@
+@* [v1-draft-178] Scheduled for refactor *@
+@* [v1-draft-179] Scheduled for refactor *@
+@* [v1-draft-180] Scheduled for refactor *@
+@* [v1-draft-181] Scheduled for refactor *@
+@* [v1-draft-182] Scheduled for refactor *@
+@* [v1-draft-183] Scheduled for refactor *@
+@* [v1-draft-184] Scheduled for refactor *@
+@* [v1-draft-185] Scheduled for refactor *@
+@* [v1-draft-186] Scheduled for refactor *@
+@* [v1-draft-187] Scheduled for refactor *@
+@* [v1-draft-188] Scheduled for refactor *@
+@* [v1-draft-189] Scheduled for refactor *@
+@* [v1-draft-190] Scheduled for refactor *@
+@* [v1-draft-191] Scheduled for refactor *@
+@* [v1-draft-192] Scheduled for refactor *@
+@* [v1-draft-193] Scheduled for refactor *@
+@* [v1-draft-194] Scheduled for refactor *@
+@* [v1-draft-195] Scheduled for refactor *@
+@* [v1-draft-196] Scheduled for refactor *@
+@* [v1-draft-197] Scheduled for refactor *@
+@* [v1-draft-198] Scheduled for refactor *@
+@* [v1-draft-199] Scheduled for refactor *@
+@* [v1-draft-200] Scheduled for refactor *@
+@* [v1-draft-201] Scheduled for refactor *@
+@* [v1-draft-202] Scheduled for refactor *@
+@* [v1-draft-203] Scheduled for refactor *@
+@* [v1-draft-204] Scheduled for refactor *@
+@* [v1-draft-205] Scheduled for refactor *@
+@* [v1-draft-206] Scheduled for refactor *@
+@* [v1-draft-207] Scheduled for refactor *@
+@* [v1-draft-208] Scheduled for refactor *@
+@* [v1-draft-209] Scheduled for refactor *@
+@* [v1-draft-210] Scheduled for refactor *@
+@* [v1-draft-211] Scheduled for refactor *@
+@* [v1-draft-212] Scheduled for refactor *@
+@* [v1-draft-213] Scheduled for refactor *@
+@* [v1-draft-214] Scheduled for refactor *@
+@* [v1-draft-215] Scheduled for refactor *@
+@* [v1-draft-216] Scheduled for refactor *@
+@* [v1-draft-217] Scheduled for refactor *@
+@* [v1-draft-218] Scheduled for refactor *@
+@* [v1-draft-219] Scheduled for refactor *@
+@* [v1-draft-220] Scheduled for refactor *@
+@* [v1-draft-221] Scheduled for refactor *@
+@* [v1-draft-222] Scheduled for refactor *@
+@* [v1-draft-223] Scheduled for refactor *@
+@* [v1-draft-224] Scheduled for refactor *@
+@* [v1-draft-225] Scheduled for refactor *@
+@* [v1-draft-226] Scheduled for refactor *@
+@* [v1-draft-227] Scheduled for refactor *@
+@* [v1-draft-228] Scheduled for refactor *@
+@* [v1-draft-229] Scheduled for refactor *@
+@* [v1-draft-230] Scheduled for refactor *@
+@* [v1-draft-231] Scheduled for refactor *@
+@* [v1-draft-232] Scheduled for refactor *@
+@* [v1-draft-233] Scheduled for refactor *@
+@* [v1-draft-234] Scheduled for refactor *@
+@* [v1-draft-235] Scheduled for refactor *@
+@* [v1-draft-236] Scheduled for refactor *@
+@* [v1-draft-237] Scheduled for refactor *@
+@* [v1-draft-238] Scheduled for refactor *@
+@* [v1-draft-239] Scheduled for refactor *@
+@* [v1-draft-240] Scheduled for refactor *@
+@* [v1-draft-241] Scheduled for refactor *@
+@* [v1-draft-242] Scheduled for refactor *@
+@* [v1-draft-243] Scheduled for refactor *@
+@* [v1-draft-244] Scheduled for refactor *@
+@* [v1-draft-245] Scheduled for refactor *@
+@* [v1-draft-246] Scheduled for refactor *@
+@* [v1-draft-247] Scheduled for refactor *@
+@* [v1-draft-248] Scheduled for refactor *@
+@* [v1-draft-249] Scheduled for refactor *@
+@* [v1-draft-250] Scheduled for refactor *@
+@* [v1-draft-251] Scheduled for refactor *@
+@* [v1-draft-252] Scheduled for refactor *@
+@* [v1-draft-253] Scheduled for refactor *@
+@* [v1-draft-254] Scheduled for refactor *@
+@* [v1-draft-255] Scheduled for refactor *@
+@* [v1-draft-256] Scheduled for refactor *@
+@* [v1-draft-257] Scheduled for refactor *@
+@* [v1-draft-258] Scheduled for refactor *@
+@* [v1-draft-259] Scheduled for refactor *@
+@* [v1-draft-260] Scheduled for refactor *@
+@* [v1-draft-261] Scheduled for refactor *@
+@* [v1-draft-262] Scheduled for refactor *@
+@* [v1-draft-263] Scheduled for refactor *@
+@* [v1-draft-264] Scheduled for refactor *@
+@* [v1-draft-265] Scheduled for refactor *@
+@* [v1-draft-266] Scheduled for refactor *@
+@* [v1-draft-267] Scheduled for refactor *@
+@* [v1-draft-268] Scheduled for refactor *@
+@* [v1-draft-269] Scheduled for refactor *@
+@* [v1-draft-270] Scheduled for refactor *@
+@* [v1-draft-271] Scheduled for refactor *@
+@* [v1-draft-272] Scheduled for refactor *@
+@* [v1-draft-273] Scheduled for refactor *@
+@* [v1-draft-274] Scheduled for refactor *@
+@* [v1-draft-275] Scheduled for refactor *@
+@* [v1-draft-276] Scheduled for refactor *@
+@* [v1-draft-277] Scheduled for refactor *@
+@* [v1-draft-278] Scheduled for refactor *@
+@* [v1-draft-279] Scheduled for refactor *@
+@* [v1-draft-280] Scheduled for refactor *@
+@* [v1-draft-281] Scheduled for refactor *@
+@* [v1-draft-282] Scheduled for refactor *@
+@* [v1-draft-283] Scheduled for refactor *@
+@* [v1-draft-284] Scheduled for refactor *@
+@* [v1-draft-285] Scheduled for refactor *@
+@* [v1-draft-286] Scheduled for refactor *@
+@* [v1-draft-287] Scheduled for refactor *@
+@* [v1-draft-288] Scheduled for refactor *@
+@* [v1-draft-289] Scheduled for refactor *@
+@* [v1-draft-290] Scheduled for refactor *@
+@* [v1-draft-291] Scheduled for refactor *@
+@* [v1-draft-292] Scheduled for refactor *@
+@* [v1-draft-293] Scheduled for refactor *@
+@* [v1-draft-294] Scheduled for refactor *@
+@* [v1-draft-295] Scheduled for refactor *@
+@* [v1-draft-296] Scheduled for refactor *@
+@* [v1-draft-297] Scheduled for refactor *@
+@* [v1-draft-298] Scheduled for refactor *@
+@* [v1-draft-299] Scheduled for refactor *@
+@* [v1-draft-300] Scheduled for refactor *@

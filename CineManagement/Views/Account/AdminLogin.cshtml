@@ -1,0 +1,131 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập Quản trị";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – CineStar Cinema</title>
+
+    <!-- Tailwind CSS v4 -->
+    <script src="https://unpkg.com/@@tailwindcss/browser@4"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@@phosphor-icons/web"></script>
+
+    <!-- Fonts: Be Vietnam Pro + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Unified Design System -->
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <style>
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #0A0B10 inset !important;
+            -webkit-text-fill-color: #f1f5f9 !important;
+            caret-color: #f1f5f9 !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
+</head>
+<body class="cm-customer-body antialiased min-h-screen flex items-center justify-center p-4 selection:bg-rose-500/30 selection:text-rose-100 relative overflow-hidden">
+
+    <!-- Ambient Background Glows -->
+    <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-rose-600/18 blur-[120px] pointer-events-none"></div>
+    <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-amber-500/12 blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-md relative z-10">
+        <!-- Brand Logo Header -->
+        <div class="flex items-center justify-center gap-2 mb-8">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 group">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 text-white shadow-lg shadow-rose-600/25 group-hover:scale-105 transition-transform">
+                    <i class="ph-fill ph-film-slate text-2xl"></i>
+                </div>
+                <span class="text-xl font-black tracking-tight text-slate-900">Cine<span class="text-rose-600">Star</span> Admin</span>
+            </a>
+        </div>
+
+        <!-- Admin Login Glass Card -->
+        <div class="rounded-3xl border border-white/10 bg-[#12141E]/90 p-8 md:p-10 shadow-2xl backdrop-blur-2xl relative overflow-hidden">
+            <div class="text-center mb-8">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
+                    <i class="ph-bold ph-shield-checkered text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-black tracking-tight text-white">Admin Control Center</h1>
+                <p class="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-400">Dành riêng cho Quản trị viên &amp; Nhân viên POS</p>
+            </div>
+
+            <form asp-action="AdminLogin" method="post" class="space-y-5">
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="rounded-xl border border-rose-500/35 bg-rose-500/12 p-3.5 text-sm text-rose-200 flex items-start gap-2.5" role="alert">
+                        <i class="ph-bold ph-warning-circle text-lg shrink-0 mt-0.5 text-rose-400"></i>
+                        <div>@Html.ValidationSummary(true)</div>
+                    </div>
+                }
+
+                <div class="space-y-1.5">
+                    <label asp-for="Email" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Email quản trị</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-500">
+                            <i class="ph ph-envelope-simple text-lg"></i>
+                        </div>
+                        <input asp-for="Email"
+                               class="w-full rounded-xl border border-white/15 bg-[#0A0B10]/80 pl-11 pr-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 transition-all"
+                               placeholder="admin@cinema.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-xs text-rose-400"></span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label asp-for="Password" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Mật khẩu</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-500">
+                            <i class="ph ph-lock-key text-lg"></i>
+                        </div>
+                        <input asp-for="Password" type="password"
+                               class="w-full rounded-xl border border-white/15 bg-[#0A0B10]/80 pl-11 pr-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 transition-all"
+                               placeholder="••••••••" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-xs text-rose-400"></span>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-2.5 cursor-pointer text-sm text-slate-300 select-none">
+                        <input asp-for="RememberMe"
+                               class="h-4 w-4 rounded border-white/20 bg-[#0A0B10] accent-rose-600 cursor-pointer" />
+                        <span>Ghi nhớ phiên đăng nhập</span>
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-600/25 transition-all cursor-pointer">
+                    <i class="ph-bold ph-key text-lg"></i>
+                    Đăng nhập Hệ thống
+                </button>
+            </form>
+
+            <div class="mt-8 border-t border-white/10 pt-6 text-center text-sm text-slate-400">
+                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors group">
+                    <i class="ph-bold ph-arrow-left text-slate-500 group-hover:-translate-x-1 transition-transform"></i>
+                    <span>Quay lại trang chủ</span>
+                </a>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-600 mt-6">
+            &copy; @DateTime.Now.Year CineStar Cinema. Tất cả quyền được bảo lưu.
+        </p>
+    </div>
+
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>
