@@ -1,0 +1,262 @@
+@model ConfirmationViewModel
+@{
+    ViewData["Title"] = "Đặt vé thành công!";
+    Layout = "_Layout";
+    var b = Model.Booking;
+    var userEmail = b.User?.Email ?? User.Identity?.Name ?? "";
+}
+
+@section Styles {
+<style>
+    @@keyframes pop {
+        0%   { transform: scale(0.6); opacity: 0; }
+        70%  { transform: scale(1.08); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        body { background: #fff !important; color: #000 !important; }
+        .print-card {
+            background: #fff !important;
+            color: #000 !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
+        }
+        .cm-ticket-perforation::before,
+        .cm-ticket-perforation::after {
+            background: #fff !important;
+            border-color: #cbd5e1 !important;
+        }
+    }
+</style>
+}
+
+<div class="max-w-3xl mx-auto">
+
+    <!-- Success Animation Header -->
+    <div class="text-center py-6 md:py-8">
+        <div class="mx-auto mb-4 w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-sm" style="animation: pop .5s cubic-bezier(.34, 1.56, .64, 1) both">
+            <i class="ph-fill ph-check-circle text-4xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Đặt vé thành công!</h1>
+        <p class="text-slate-500 text-sm mt-2">Cảm ơn bạn đã lựa chọn CineStar. Chúc bạn có trải nghiệm điện ảnh tuyệt vời!</p>
+    </div>
+
+    <!-- Email Delivery Status & Resend Box (no-print) -->
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 mb-6 no-print shadow-2xs">
+        <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0 text-xl">
+                <i class="ph ph-envelope-simple"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="font-bold text-emerald-950 text-sm sm:text-base">Vé điện tử đã được gửi tới Gmail!</div>
+                <p class="text-emerald-900/80 text-xs mt-1 leading-relaxed">
+                    Hệ thống đã tự động gửi xác nhận cùng mã vé chi tiết tới:
+                    <span class="cm-mono font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200">@(string.IsNullOrWhiteSpace(userEmail) ? "hộp thư của bạn" : userEmail)</span>.
+                    Vui lòng kiểm tra Hộp thư đến (hoặc thư mục Quảng cáo / Spam).
+                </p>
+
+                <div class="mt-3.5 pt-3.5 border-t border-emerald-200/80 flex items-center justify-between flex-wrap gap-2">
+                    <span class="text-xs text-emerald-900/70 font-medium">Chưa thấy vé trong hộp thư?</span>
+                    <form id="resendEmailForm" class="inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="bookingId" value="@b.BookingId" />
+                        <button type="submit" id="resendEmailBtn"
+                                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                            <i class="ph ph-paper-plane-tilt"></i> Gửi lại vé về Gmail
+                        </button>
+                    </form>
+                </div>
+                <p id="resendStatusMsg" class="mt-2 text-xs font-medium hidden"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Perforated Boarding-Pass Cinema Pass -->
+    <div class="mb-6">
+        <div class="flex items-center justify-between mb-3 no-print">
+            <h2 class="text-slate-700 text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                <i class="ph ph-qr-code text-rose-600 text-lg"></i>
+                <span>Thẻ vé điện tử (<span class="cm-mono">@Model.SeatCodes.Count</span> vé)</span>
+            </h2>
+            <button type="button" onclick="window.print()" class="text-xs text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1.5 cursor-pointer">
+                <i class="ph ph-printer text-sm"></i> In vé
+            </button>
+        </div>
+
+        <div class="print-card cm-ticket-stub">
+            <div class="cm-pass-accent"></div>
+
+            <!-- Top Brand Bar -->
+            <div class="px-6 py-4 bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 text-white">
+                    <i class="ph-fill ph-film-slate text-xl"></i>
+                    <span class="font-black tracking-tight text-base">CineStar Cinema Pass</span>
+                </div>
+                <span class="cm-mono px-2.5 py-0.5 rounded-full bg-black/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                    @Model.SeatCodes.Count vé hợp lệ
+                </span>
+            </div>
+
+            <!-- Main Ticket Info -->
+            <div class="p-6 bg-white">
+                <div class="flex items-start gap-4 sm:gap-5">
+                    @if (!string.IsNullOrEmpty(b.Showtime?.Movie?.PosterUrl))
+                    {
+                        <img src="@b.Showtime.Movie.PosterUrl" alt="Poster"
+                             class="w-20 h-28 sm:w-24 sm:h-36 object-cover rounded-2xl flex-shrink-0 border border-slate-200 shadow-md" />
+                    }
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">@b.Showtime?.Movie?.Title</h3>
+
+                        <div class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <i class="ph ph-clock text-rose-600"></i>
+                                <span class="cm-mono font-bold text-slate-900">@b.Showtime?.StartTime.ToVietnameseDateTimeString()</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="ph ph-film-slate text-amber-600"></i>
+                                <span>Phòng chiếu: <strong class="text-slate-900">@b.Showtime?.Room?.RoomName</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="ph ph-calendar-check text-emerald-600"></i>
+                                <span class="text-slate-500">Đặt lúc: <span class="cm-mono text-slate-700">@b.BookingTime.ToVietnameseDateTimeString()</span></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap gap-1.5">
+                            @foreach (var code in Model.SeatCodes)
+                            {
+                                <span class="cm-mono px-3 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold">
+                                    @code
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (b.BookingConcessions?.Any() == true)
+                {
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-2">Đồ ăn &amp; Nước uống đi kèm</div>
+                        <div class="space-y-1.5">
+                            @foreach (var bf in b.BookingConcessions)
+                            {
+                                <div class="flex justify-between items-center text-xs sm:text-sm">
+                                    <span class="text-slate-700 font-medium">@(bf.ItemName ?? bf.FoodItem?.Name) <span class="cm-mono text-rose-600 font-bold">×@bf.Quantity</span></span>
+                                    <span class="cm-mono text-slate-900 font-semibold">@((bf.UnitPrice * bf.Quantity).ToString("N0")) đ</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-sm">
+                    @if (b.Voucher != null)
+                    {
+                        <div class="flex justify-between text-emerald-700 font-medium text-xs sm:text-sm">
+                            <span>Mã giảm giá (<span class="cm-mono">@b.Voucher.Code</span>)</span>
+                            <span class="cm-mono">–@b.DiscountAmount.ToString("N0") đ</span>
+                        </div>
+                    }
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-slate-700 font-semibold">Tổng tiền đã thanh toán</span>
+                        <span class="cm-mono text-2xl font-black text-rose-600">@b.FinalAmount.ToString("N0") đ</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-xs">
+                        <span>Hình thức thanh toán:</span>
+                        <span class="font-semibold text-slate-800">
+                            @switch (b.PaymentMethod)
+                            {
+                                case PaymentMethod.BankCard: <text>💳 Chuyển khoản / Thẻ ngân hàng</text> break;
+                                case PaymentMethod.EWallet:  <text>📱 Ví điện tử</text> break;
+                                default:                     <text>💵 Tiền mặt tại quầy</text> break;
+                            }
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Perforation Divider with Side Notches -->
+            <div class="cm-ticket-perforation mx-6"></div>
+
+            <!-- Bottom QR Stub (Pure White Protected Surface) -->
+            <div class="p-6 flex flex-col sm:flex-row items-center justify-between gap-6 bg-slate-50/70">
+                <div class="text-center sm:text-left">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-1">Mã đặt vé (Booking Code)</div>
+                    <div class="cm-mono text-3xl sm:text-4xl font-black text-slate-900 tracking-[.14em] select-all">@b.BookingCode</div>
+                    <p class="text-xs text-slate-500 mt-2 max-w-xs">
+                        Xuất trình mã QR duy nhất này tại cửa soát vé để check-in toàn bộ <strong class="text-slate-800">@Model.SeatCodes.Count ghế</strong> cùng lúc.
+                    </p>
+                </div>
+
+                <div class="flex-shrink-0 flex flex-col items-center">
+                    <div class="cm-qr-surface p-3.5 rounded-2xl">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=@Uri.EscapeDataString(b.BookingCode)"
+                             alt="QR @b.BookingCode"
+                             class="w-36 h-36 sm:w-40 sm:h-40 object-contain" />
+                    </div>
+                    <span class="cm-mono mt-2 text-[10px] font-bold text-slate-500 tracking-wider uppercase">Quét tại cửa soát vé</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions (no-print) -->
+    <div class="flex flex-wrap gap-3 justify-center mt-6 pb-10 no-print">
+        <button type="button" onclick="window.print()"
+                class="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer shadow-2xs">
+            <i class="ph ph-printer text-lg text-amber-600"></i> In vé / Tải PDF
+        </button>
+        <a asp-action="MyBookings"
+           class="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors flex items-center gap-2 shadow-2xs">
+            <i class="ph ph-ticket text-lg text-rose-600"></i> Lịch sử đặt vé
+        </a>
+        <a asp-controller="Home" asp-action="Index"
+           class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-all flex items-center gap-2 shadow-md shadow-rose-600/20">
+            <i class="ph ph-film-strip text-lg"></i> Khám phá phim khác
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('resendEmailForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('resendEmailBtn');
+        const msg = document.getElementById('resendStatusMsg');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Đang gửi...';
+        msg.classList.remove('hidden');
+        msg.className = 'mt-2 text-xs font-medium text-slate-600';
+        msg.textContent = 'Đang kết nối tới máy chủ Gmail và gửi lại vé...';
+
+        try {
+            const formData = new FormData();
+            formData.append('bookingId', '@b.BookingId');
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]')?.value || '');
+
+            const res = await fetch('/Booking/ResendEmail', {
+                method: 'POST',
+                body: new URLSearchParams(formData)
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                msg.className = 'mt-2 text-xs font-bold text-emerald-700';
+                msg.textContent = '✓ ' + data.message;
+            } else {
+                msg.className = 'mt-2 text-xs font-bold text-rose-600';
+                msg.textContent = '✗ ' + data.message;
+            }
+        } catch (err) {
+            msg.className = 'mt-2 text-xs font-bold text-rose-600';
+            msg.textContent = '✗ Lỗi kết nối khi gửi email.';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ph ph-paper-plane-tilt"></i> Gửi lại vé về Gmail';
+        }
+    });
+</script>
+}
