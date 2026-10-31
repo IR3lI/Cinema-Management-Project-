@@ -1,0 +1,676 @@
+@model IEnumerable<Movie>
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+    Layout = "_AdminLayout";
+    var cinemas = ViewBag.Cinemas as List<Cinema> ?? new List<Cinema>();
+    var selectedCinemaId = ViewBag.CinemaId as int?;
+    var todayRevenue = (decimal)(ViewBag.TodayRevenue ?? 0m);
+    var todayTicketRevenue = (decimal)(ViewBag.TodayTicketRevenue ?? 0m);
+    var todayFnBRevenue = (decimal)(ViewBag.TodayFnBRevenue ?? 0m);
+    var printedTickets = (int)(ViewBag.TotalPrintedTickets ?? 0);
+    var occupancyRate = (decimal)(ViewBag.OccupancyRate ?? 0m);
+    var fnbShare = todayRevenue > 0 ? Math.Round(todayFnBRevenue / todayRevenue * 100, 1) : 0;
+}
+
+<!-- Top Branch Filter & Welcome Header -->
+<section class="admin-card p-3 p-md-4 mb-4" aria-label="Tổng quan và bộ lọc chi nhánh">
+    <div class="d-flex justify-content-between align-items-lg-center flex-column flex-lg-row gap-3">
+        <div>
+            <h1 class="h4 fw-bold mb-1 text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-speedometer2 text-secondary"></i>
+                <span>Dashboard Quản Trị Hệ Thống</span>
+            </h1>
+            <p class="text-muted small mb-0">Theo dõi KPI chuỗi rạp, doanh thu vé, F&amp;B quầy POS, vé đã in và tỷ lệ lấp đầy theo thời gian thực.</p>
+        </div>
+
+        <form method="get" asp-action="Dashboard" class="d-flex align-items-center gap-2 flex-shrink-0">
+            <label for="cinemaFilter" class="visually-hidden">Lọc theo chi nhánh rạp</label>
+            <div class="input-group input-group-sm" style="min-width: 280px;">
+                <span class="input-group-text bg-light fw-semibold text-secondary border-end-0">
+                    <i class="bi bi-buildings text-secondary me-1"></i>Chi nhánh
+                </span>
+                <select id="cinemaFilter" name="cinemaId" class="form-select fw-semibold" style="max-width: 260px;" onchange="this.form.submit()">
+                    <option value="">Tất cả cụm rạp trong hệ thống</option>
+                    @foreach (var c in cinemas)
+                    {
+                        <!option value="@c.CinemaId" @(selectedCinemaId == c.CinemaId ? "selected" : "")>
+                            @c.Name (@c.City)
+                        </!option>
+                    }
+                </select>
+            </div>
+            @if (selectedCinemaId.HasValue)
+            {
+                <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm" title="Bỏ lọc chi nhánh" aria-label="Bỏ lọc chi nhánh">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            }
+        </form>
+    </div>
+</section>
+
+<!-- 4 Core Executive KPI Cards -->
+<section class="row g-3 mb-4" aria-label="Chỉ số hiệu suất chính hôm nay">
+    <!-- 1. Doanh thu Vé Phim -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-kpi-card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.03em;">Doanh thu Vé Phim</span>
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:38px;height:38px;background:#ecfdf5;color:#047857;">
+                    <i class="bi bi-ticket-perforated-fill fs-5"></i>
+                </span>
+            </div>
+            <div class="fs-4 fw-bold text-dark kpi-value mb-2">@todayTicketRevenue.ToString("N0") đ</div>
+            <div class="small text-secondary d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle">
+                <span>Đơn đặt hôm nay</span>
+                <span class="fw-bold text-dark kpi-value">@ViewBag.TodayBookings đơn</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Doanh thu Bắp Nước F&B -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-kpi-card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.03em;">Bắp Nước F&amp;B</span>
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:38px;height:38px;background:#fef3c7;color:#b45309;">
+                    <i class="bi bi-cup-straw fs-5"></i>
+                </span>
+            </div>
+            <div class="fs-4 fw-bold text-dark kpi-value mb-2">@todayFnBRevenue.ToString("N0") đ</div>
+            <div class="small text-secondary d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle">
+                <span>Tỷ trọng doanh thu</span>
+                <span class="badge rounded-pill fw-semibold kpi-value" style="background:#fef3c7;color:#92400e;">@fnbShare% tổng thu</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Vé đã in -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-kpi-card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.03em;">Vé đã in</span>
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:38px;height:38px;background:#eff6ff;color:#1d4ed8;">
+                    <i class="bi bi-printer-fill fs-5"></i>
+                </span>
+            </div>
+            <div class="fs-4 fw-bold text-dark kpi-value mb-2">@printedTickets <span class="fs-6 fw-normal text-secondary">vé</span></div>
+            <div class="small text-secondary d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle">
+                <span>Tại quầy POS</span>
+                <span class="badge rounded-pill fw-semibold" style="background:#eff6ff;color:#1e40af;">Đã xuất vật lý</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Tỷ lệ lấp đầy phòng chiếu -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-kpi-card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.03em;">Tỷ Lệ Lấp Đầy</span>
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:38px;height:38px;background:#f0fdfa;color:#0f766e;">
+                    <i class="bi bi-pie-chart-fill fs-5"></i>
+                </span>
+            </div>
+            <div class="fs-4 fw-bold text-dark kpi-value mb-2">@occupancyRate%</div>
+            <div class="progress rounded-pill bg-light" style="height: 8px;">
+                <div class="progress-bar rounded-pill" role="progressbar"
+                     style="width: @Math.Min(100, occupancyRate)%; background-color: #0F172A;"
+                     aria-valuenow="@occupancyRate" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Tỷ lệ lấp đầy phòng chiếu hôm nay"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Secondary Infrastructure Bento Strip -->
+<section class="row g-3 mb-4" aria-label="Thông số hạ tầng và tổng thu">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="admin-kpi-card h-100 p-3 text-center">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width:36px;height:36px;background:#eff6ff;color:#1d4ed8;">
+                <i class="bi bi-film fs-5"></i>
+            </span>
+            <div class="fs-4 fw-bold text-dark kpi-value">@ViewBag.TotalMovies</div>
+            <div class="small text-secondary fw-medium">Tổng phim</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="admin-kpi-card h-100 p-3 text-center">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width:36px;height:36px;background:#ecfdf5;color:#047857;">
+                <i class="bi bi-play-circle fs-5"></i>
+            </span>
+            <div class="fs-4 fw-bold text-dark kpi-value">@ViewBag.NowShowing</div>
+            <div class="small text-secondary fw-medium">Đang chiếu</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="admin-kpi-card h-100 p-3 text-center">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width:36px;height:36px;background:#f1f5f9;color:#334155;">
+                <i class="bi bi-buildings fs-5"></i>
+            </span>
+            <div class="fs-4 fw-bold text-dark kpi-value">@ViewBag.TotalCinemas</div>
+            <div class="small text-secondary fw-medium">Cụm rạp</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="admin-kpi-card h-100 p-3 text-center">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width:36px;height:36px;background:#f5f3ff;color:#6d28d9;">
+                <i class="bi bi-grid-1x2 fs-5"></i>
+            </span>
+            <div class="fs-4 fw-bold text-dark kpi-value">@ViewBag.TotalRooms</div>
+            <div class="small text-secondary fw-medium">Phòng chiếu</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="admin-kpi-card h-100 p-3 text-center">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width:36px;height:36px;background:#fef3c7;color:#b45309;">
+                <i class="bi bi-calendar-event fs-5"></i>
+            </span>
+            <div class="fs-4 fw-bold text-dark kpi-value">@ViewBag.TotalShowtimes</div>
+            <div class="small text-secondary fw-medium">Suất chiếu tới</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <a asp-action="Reports" asp-route-cinemaId="@selectedCinemaId" class="text-decoration-none d-block h-100">
+            <div class="admin-kpi-card h-100 p-3 text-center" style="border-left: 3px solid #0F172A !important;">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2 bg-light text-dark" style="width:36px;height:36px;">
+                    <i class="bi bi-cash-stack fs-5"></i>
+                </span>
+                <div class="fs-5 fw-bold text-dark kpi-value">@todayRevenue.ToString("N0")đ</div>
+                <div class="small text-secondary fw-medium">Tổng thu hôm nay <i class="bi bi-arrow-right-short"></i></div>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- Quick Action Shortcuts -->
+<section class="row g-3 mb-4" aria-label="Truy cập nhanh nghiệp vụ">
+    <div class="col-12 col-md-6">
+        <div class="admin-kpi-card p-3 d-flex align-items-center justify-content-between gap-3 h-100">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:46px;height:46px;background:#ecfdf5;color:#047857;">
+                    <i class="bi bi-shop fs-4"></i>
+                </span>
+                <div class="min-w-0">
+                    <h2 class="h6 fw-bold mb-0 text-dark text-truncate">Cổng Quầy Vé POS</h2>
+                    <small class="text-secondary d-block text-truncate">Bán vé tại quầy &amp; đổi vé online</small>
+                </div>
+            </div>
+            <a asp-controller="Counter" asp-action="Index" class="btn btn-primary btn-sm px-3 fw-semibold flex-shrink-0">
+                Mở POS
+            </a>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="admin-kpi-card p-3 d-flex align-items-center justify-content-between gap-3 h-100">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:46px;height:46px;background:#eff6ff;color:#1d4ed8;">
+                    <i class="bi bi-graph-up-arrow fs-4"></i>
+                </span>
+                <div class="min-w-0">
+                    <h2 class="h6 fw-bold mb-0 text-dark text-truncate">Báo Cáo Doanh Thu</h2>
+                    <small class="text-secondary d-block text-truncate">Phân tích theo ngày, phim, F&amp;B</small>
+                </div>
+            </div>
+            <a asp-controller="Admin" asp-action="Reports" asp-route-cinemaId="@selectedCinemaId" class="btn btn-primary btn-sm px-3 fw-semibold flex-shrink-0">
+                Xem Báo Cáo
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Movies Table -->
+<section class="table-container" aria-label="Danh sách phim mới thêm gần đây">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-film text-secondary"></i>
+            <span>Phim mới thêm gần đây</span>
+        </h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Showtime" asp-action="Create" class="btn btn-outline-secondary btn-sm fw-semibold">
+                <i class="bi bi-calendar-plus me-1"></i>Lên lịch chiếu
+            </a>
+            <a asp-controller="Movie" asp-action="Create" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i>Thêm phim mới
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tên phim</th>
+                    <th>Thể loại</th>
+                    <th>Định dạng</th>
+                    <th>Trạng thái</th>
+                    <th>Đánh giá</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var movie in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(movie.PosterUrl))
+                                {
+                                    <img src="@movie.PosterUrl" class="rounded object-fit-cover border" style="width: 34px; height: 48px;" alt="Poster @movie.Title" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light border d-flex align-items-center justify-content-center text-secondary" style="width: 34px; height: 48px;">
+                                        <i class="bi bi-film"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <div class="fw-semibold text-dark">@movie.Title</div>
+                                    <small class="text-secondary">@movie.Director · @movie.Duration phút</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@(movie.Genre?.Name ?? "–")</span></td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono-num">
+                                @(movie.Format ?? "2D")
+                            </span>
+                        </td>
+                        <td>
+                            @switch (movie.Status)
+                            {
+                                case MovieStatus.NowShowing:
+                                    <span class="badge rounded-pill px-2 py-1 fw-semibold" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">Đang chiếu</span>
+                                    break;
+                                case MovieStatus.ComingSoon:
+                                    <span class="badge rounded-pill px-2 py-1 fw-semibold" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Sắp chiếu</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1 fw-semibold">Kết thúc</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @if (movie.Rating > 0)
+                            {
+                                <span class="fw-bold kpi-value" style="color:#b45309;"><i class="bi bi-star-fill me-1"></i>@movie.Rating</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">–</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-controller="Movie" asp-action="Edit" asp-route-id="@movie.MovieId" class="btn btn-sm btn-outline-secondary py-1 px-2">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any())
+        {
+            <p class="text-secondary text-center py-4 mb-0">Chưa có phim nào trong hệ thống.</p>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+        <a asp-controller="Movie" asp-action="Index" class="btn btn-outline-primary btn-sm fw-semibold">
+            Xem tất cả phim <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        <a asp-controller="Admin" asp-action="Bookings" class="btn btn-outline-secondary btn-sm fw-semibold">
+            Xem danh sách đặt vé <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+</section>
+
+@* [v1-draft-001] Scheduled for refactor *@
+@* [v1-draft-002] Scheduled for refactor *@
+@* [v1-draft-003] Scheduled for refactor *@
+@* [v1-draft-004] Scheduled for refactor *@
+@* [v1-draft-005] Scheduled for refactor *@
+@* [v1-draft-006] Scheduled for refactor *@
+@* [v1-draft-007] Scheduled for refactor *@
+@* [v1-draft-008] Scheduled for refactor *@
+@* [v1-draft-009] Scheduled for refactor *@
+@* [v1-draft-010] Scheduled for refactor *@
+@* [v1-draft-011] Scheduled for refactor *@
+@* [v1-draft-012] Scheduled for refactor *@
+@* [v1-draft-013] Scheduled for refactor *@
+@* [v1-draft-014] Scheduled for refactor *@
+@* [v1-draft-015] Scheduled for refactor *@
+@* [v1-draft-016] Scheduled for refactor *@
+@* [v1-draft-017] Scheduled for refactor *@
+@* [v1-draft-018] Scheduled for refactor *@
+@* [v1-draft-019] Scheduled for refactor *@
+@* [v1-draft-020] Scheduled for refactor *@
+@* [v1-draft-021] Scheduled for refactor *@
+@* [v1-draft-022] Scheduled for refactor *@
+@* [v1-draft-023] Scheduled for refactor *@
+@* [v1-draft-024] Scheduled for refactor *@
+@* [v1-draft-025] Scheduled for refactor *@
+@* [v1-draft-026] Scheduled for refactor *@
+@* [v1-draft-027] Scheduled for refactor *@
+@* [v1-draft-028] Scheduled for refactor *@
+@* [v1-draft-029] Scheduled for refactor *@
+@* [v1-draft-030] Scheduled for refactor *@
+@* [v1-draft-031] Scheduled for refactor *@
+@* [v1-draft-032] Scheduled for refactor *@
+@* [v1-draft-033] Scheduled for refactor *@
+@* [v1-draft-034] Scheduled for refactor *@
+@* [v1-draft-035] Scheduled for refactor *@
+@* [v1-draft-036] Scheduled for refactor *@
+@* [v1-draft-037] Scheduled for refactor *@
+@* [v1-draft-038] Scheduled for refactor *@
+@* [v1-draft-039] Scheduled for refactor *@
+@* [v1-draft-040] Scheduled for refactor *@
+@* [v1-draft-041] Scheduled for refactor *@
+@* [v1-draft-042] Scheduled for refactor *@
+@* [v1-draft-043] Scheduled for refactor *@
+@* [v1-draft-044] Scheduled for refactor *@
+@* [v1-draft-045] Scheduled for refactor *@
+@* [v1-draft-046] Scheduled for refactor *@
+@* [v1-draft-047] Scheduled for refactor *@
+@* [v1-draft-048] Scheduled for refactor *@
+@* [v1-draft-049] Scheduled for refactor *@
+@* [v1-draft-050] Scheduled for refactor *@
+@* [v1-draft-051] Scheduled for refactor *@
+@* [v1-draft-052] Scheduled for refactor *@
+@* [v1-draft-053] Scheduled for refactor *@
+@* [v1-draft-054] Scheduled for refactor *@
+@* [v1-draft-055] Scheduled for refactor *@
+@* [v1-draft-056] Scheduled for refactor *@
+@* [v1-draft-057] Scheduled for refactor *@
+@* [v1-draft-058] Scheduled for refactor *@
+@* [v1-draft-059] Scheduled for refactor *@
+@* [v1-draft-060] Scheduled for refactor *@
+@* [v1-draft-061] Scheduled for refactor *@
+@* [v1-draft-062] Scheduled for refactor *@
+@* [v1-draft-063] Scheduled for refactor *@
+@* [v1-draft-064] Scheduled for refactor *@
+@* [v1-draft-065] Scheduled for refactor *@
+@* [v1-draft-066] Scheduled for refactor *@
+@* [v1-draft-067] Scheduled for refactor *@
+@* [v1-draft-068] Scheduled for refactor *@
+@* [v1-draft-069] Scheduled for refactor *@
+@* [v1-draft-070] Scheduled for refactor *@
+@* [v1-draft-071] Scheduled for refactor *@
+@* [v1-draft-072] Scheduled for refactor *@
+@* [v1-draft-073] Scheduled for refactor *@
+@* [v1-draft-074] Scheduled for refactor *@
+@* [v1-draft-075] Scheduled for refactor *@
+@* [v1-draft-076] Scheduled for refactor *@
+@* [v1-draft-077] Scheduled for refactor *@
+@* [v1-draft-078] Scheduled for refactor *@
+@* [v1-draft-079] Scheduled for refactor *@
+@* [v1-draft-080] Scheduled for refactor *@
+@* [v1-draft-081] Scheduled for refactor *@
+@* [v1-draft-082] Scheduled for refactor *@
+@* [v1-draft-083] Scheduled for refactor *@
+@* [v1-draft-084] Scheduled for refactor *@
+@* [v1-draft-085] Scheduled for refactor *@
+@* [v1-draft-086] Scheduled for refactor *@
+@* [v1-draft-087] Scheduled for refactor *@
+@* [v1-draft-088] Scheduled for refactor *@
+@* [v1-draft-089] Scheduled for refactor *@
+@* [v1-draft-090] Scheduled for refactor *@
+@* [v1-draft-091] Scheduled for refactor *@
+@* [v1-draft-092] Scheduled for refactor *@
+@* [v1-draft-093] Scheduled for refactor *@
+@* [v1-draft-094] Scheduled for refactor *@
+@* [v1-draft-095] Scheduled for refactor *@
+@* [v1-draft-096] Scheduled for refactor *@
+@* [v1-draft-097] Scheduled for refactor *@
+@* [v1-draft-098] Scheduled for refactor *@
+@* [v1-draft-099] Scheduled for refactor *@
+@* [v1-draft-100] Scheduled for refactor *@
+@* [v1-draft-101] Scheduled for refactor *@
+@* [v1-draft-102] Scheduled for refactor *@
+@* [v1-draft-103] Scheduled for refactor *@
+@* [v1-draft-104] Scheduled for refactor *@
+@* [v1-draft-105] Scheduled for refactor *@
+@* [v1-draft-106] Scheduled for refactor *@
+@* [v1-draft-107] Scheduled for refactor *@
+@* [v1-draft-108] Scheduled for refactor *@
+@* [v1-draft-109] Scheduled for refactor *@
+@* [v1-draft-110] Scheduled for refactor *@
+@* [v1-draft-111] Scheduled for refactor *@
+@* [v1-draft-112] Scheduled for refactor *@
+@* [v1-draft-113] Scheduled for refactor *@
+@* [v1-draft-114] Scheduled for refactor *@
+@* [v1-draft-115] Scheduled for refactor *@
+@* [v1-draft-116] Scheduled for refactor *@
+@* [v1-draft-117] Scheduled for refactor *@
+@* [v1-draft-118] Scheduled for refactor *@
+@* [v1-draft-119] Scheduled for refactor *@
+@* [v1-draft-120] Scheduled for refactor *@
+@* [v1-draft-121] Scheduled for refactor *@
+@* [v1-draft-122] Scheduled for refactor *@
+@* [v1-draft-123] Scheduled for refactor *@
+@* [v1-draft-124] Scheduled for refactor *@
+@* [v1-draft-125] Scheduled for refactor *@
+@* [v1-draft-126] Scheduled for refactor *@
+@* [v1-draft-127] Scheduled for refactor *@
+@* [v1-draft-128] Scheduled for refactor *@
+@* [v1-draft-129] Scheduled for refactor *@
+@* [v1-draft-130] Scheduled for refactor *@
+@* [v1-draft-131] Scheduled for refactor *@
+@* [v1-draft-132] Scheduled for refactor *@
+@* [v1-draft-133] Scheduled for refactor *@
+@* [v1-draft-134] Scheduled for refactor *@
+@* [v1-draft-135] Scheduled for refactor *@
+@* [v1-draft-136] Scheduled for refactor *@
+@* [v1-draft-137] Scheduled for refactor *@
+@* [v1-draft-138] Scheduled for refactor *@
+@* [v1-draft-139] Scheduled for refactor *@
+@* [v1-draft-140] Scheduled for refactor *@
+@* [v1-draft-141] Scheduled for refactor *@
+@* [v1-draft-142] Scheduled for refactor *@
+@* [v1-draft-143] Scheduled for refactor *@
+@* [v1-draft-144] Scheduled for refactor *@
+@* [v1-draft-145] Scheduled for refactor *@
+@* [v1-draft-146] Scheduled for refactor *@
+@* [v1-draft-147] Scheduled for refactor *@
+@* [v1-draft-148] Scheduled for refactor *@
+@* [v1-draft-149] Scheduled for refactor *@
+@* [v1-draft-150] Scheduled for refactor *@
+@* [v1-draft-151] Scheduled for refactor *@
+@* [v1-draft-152] Scheduled for refactor *@
+@* [v1-draft-153] Scheduled for refactor *@
+@* [v1-draft-154] Scheduled for refactor *@
+@* [v1-draft-155] Scheduled for refactor *@
+@* [v1-draft-156] Scheduled for refactor *@
+@* [v1-draft-157] Scheduled for refactor *@
+@* [v1-draft-158] Scheduled for refactor *@
+@* [v1-draft-159] Scheduled for refactor *@
+@* [v1-draft-160] Scheduled for refactor *@
+@* [v1-draft-161] Scheduled for refactor *@
+@* [v1-draft-162] Scheduled for refactor *@
+@* [v1-draft-163] Scheduled for refactor *@
+@* [v1-draft-164] Scheduled for refactor *@
+@* [v1-draft-165] Scheduled for refactor *@
+@* [v1-draft-166] Scheduled for refactor *@
+@* [v1-draft-167] Scheduled for refactor *@
+@* [v1-draft-168] Scheduled for refactor *@
+@* [v1-draft-169] Scheduled for refactor *@
+@* [v1-draft-170] Scheduled for refactor *@
+@* [v1-draft-171] Scheduled for refactor *@
+@* [v1-draft-172] Scheduled for refactor *@
+@* [v1-draft-173] Scheduled for refactor *@
+@* [v1-draft-174] Scheduled for refactor *@
+@* [v1-draft-175] Scheduled for refactor *@
+@* [v1-draft-176] Scheduled for refactor *@
+@* [v1-draft-177] Scheduled for refactor *@
+@* [v1-draft-178] Scheduled for refactor *@
+@* [v1-draft-179] Scheduled for refactor *@
+@* [v1-draft-180] Scheduled for refactor *@
+@* [v1-draft-181] Scheduled for refactor *@
+@* [v1-draft-182] Scheduled for refactor *@
+@* [v1-draft-183] Scheduled for refactor *@
+@* [v1-draft-184] Scheduled for refactor *@
+@* [v1-draft-185] Scheduled for refactor *@
+@* [v1-draft-186] Scheduled for refactor *@
+@* [v1-draft-187] Scheduled for refactor *@
+@* [v1-draft-188] Scheduled for refactor *@
+@* [v1-draft-189] Scheduled for refactor *@
+@* [v1-draft-190] Scheduled for refactor *@
+@* [v1-draft-191] Scheduled for refactor *@
+@* [v1-draft-192] Scheduled for refactor *@
+@* [v1-draft-193] Scheduled for refactor *@
+@* [v1-draft-194] Scheduled for refactor *@
+@* [v1-draft-195] Scheduled for refactor *@
+@* [v1-draft-196] Scheduled for refactor *@
+@* [v1-draft-197] Scheduled for refactor *@
+@* [v1-draft-198] Scheduled for refactor *@
+@* [v1-draft-199] Scheduled for refactor *@
+@* [v1-draft-200] Scheduled for refactor *@
+@* [v1-draft-201] Scheduled for refactor *@
+@* [v1-draft-202] Scheduled for refactor *@
+@* [v1-draft-203] Scheduled for refactor *@
+@* [v1-draft-204] Scheduled for refactor *@
+@* [v1-draft-205] Scheduled for refactor *@
+@* [v1-draft-206] Scheduled for refactor *@
+@* [v1-draft-207] Scheduled for refactor *@
+@* [v1-draft-208] Scheduled for refactor *@
+@* [v1-draft-209] Scheduled for refactor *@
+@* [v1-draft-210] Scheduled for refactor *@
+@* [v1-draft-211] Scheduled for refactor *@
+@* [v1-draft-212] Scheduled for refactor *@
+@* [v1-draft-213] Scheduled for refactor *@
+@* [v1-draft-214] Scheduled for refactor *@
+@* [v1-draft-215] Scheduled for refactor *@
+@* [v1-draft-216] Scheduled for refactor *@
+@* [v1-draft-217] Scheduled for refactor *@
+@* [v1-draft-218] Scheduled for refactor *@
+@* [v1-draft-219] Scheduled for refactor *@
+@* [v1-draft-220] Scheduled for refactor *@
+@* [v1-draft-221] Scheduled for refactor *@
+@* [v1-draft-222] Scheduled for refactor *@
+@* [v1-draft-223] Scheduled for refactor *@
+@* [v1-draft-224] Scheduled for refactor *@
+@* [v1-draft-225] Scheduled for refactor *@
+@* [v1-draft-226] Scheduled for refactor *@
+@* [v1-draft-227] Scheduled for refactor *@
+@* [v1-draft-228] Scheduled for refactor *@
+@* [v1-draft-229] Scheduled for refactor *@
+@* [v1-draft-230] Scheduled for refactor *@
+@* [v1-draft-231] Scheduled for refactor *@
+@* [v1-draft-232] Scheduled for refactor *@
+@* [v1-draft-233] Scheduled for refactor *@
+@* [v1-draft-234] Scheduled for refactor *@
+@* [v1-draft-235] Scheduled for refactor *@
+@* [v1-draft-236] Scheduled for refactor *@
+@* [v1-draft-237] Scheduled for refactor *@
+@* [v1-draft-238] Scheduled for refactor *@
+@* [v1-draft-239] Scheduled for refactor *@
+@* [v1-draft-240] Scheduled for refactor *@
+@* [v1-draft-241] Scheduled for refactor *@
+@* [v1-draft-242] Scheduled for refactor *@
+@* [v1-draft-243] Scheduled for refactor *@
+@* [v1-draft-244] Scheduled for refactor *@
+@* [v1-draft-245] Scheduled for refactor *@
+@* [v1-draft-246] Scheduled for refactor *@
+@* [v1-draft-247] Scheduled for refactor *@
+@* [v1-draft-248] Scheduled for refactor *@
+@* [v1-draft-249] Scheduled for refactor *@
+@* [v1-draft-250] Scheduled for refactor *@
+@* [v1-draft-251] Scheduled for refactor *@
+@* [v1-draft-252] Scheduled for refactor *@
+@* [v1-draft-253] Scheduled for refactor *@
+@* [v1-draft-254] Scheduled for refactor *@
+@* [v1-draft-255] Scheduled for refactor *@
+@* [v1-draft-256] Scheduled for refactor *@
+@* [v1-draft-257] Scheduled for refactor *@
+@* [v1-draft-258] Scheduled for refactor *@
+@* [v1-draft-259] Scheduled for refactor *@
+@* [v1-draft-260] Scheduled for refactor *@
+@* [v1-draft-261] Scheduled for refactor *@
+@* [v1-draft-262] Scheduled for refactor *@
+@* [v1-draft-263] Scheduled for refactor *@
+@* [v1-draft-264] Scheduled for refactor *@
+@* [v1-draft-265] Scheduled for refactor *@
+@* [v1-draft-266] Scheduled for refactor *@
+@* [v1-draft-267] Scheduled for refactor *@
+@* [v1-draft-268] Scheduled for refactor *@
+@* [v1-draft-269] Scheduled for refactor *@
+@* [v1-draft-270] Scheduled for refactor *@
+@* [v1-draft-271] Scheduled for refactor *@
+@* [v1-draft-272] Scheduled for refactor *@
+@* [v1-draft-273] Scheduled for refactor *@
+@* [v1-draft-274] Scheduled for refactor *@
+@* [v1-draft-275] Scheduled for refactor *@
+@* [v1-draft-276] Scheduled for refactor *@
+@* [v1-draft-277] Scheduled for refactor *@
+@* [v1-draft-278] Scheduled for refactor *@
+@* [v1-draft-279] Scheduled for refactor *@
+@* [v1-draft-280] Scheduled for refactor *@
+@* [v1-draft-281] Scheduled for refactor *@
+@* [v1-draft-282] Scheduled for refactor *@
+@* [v1-draft-283] Scheduled for refactor *@
+@* [v1-draft-284] Scheduled for refactor *@
+@* [v1-draft-285] Scheduled for refactor *@
+@* [v1-draft-286] Scheduled for refactor *@
+@* [v1-draft-287] Scheduled for refactor *@
+@* [v1-draft-288] Scheduled for refactor *@
+@* [v1-draft-289] Scheduled for refactor *@
+@* [v1-draft-290] Scheduled for refactor *@
+@* [v1-draft-291] Scheduled for refactor *@
+@* [v1-draft-292] Scheduled for refactor *@
+@* [v1-draft-293] Scheduled for refactor *@
+@* [v1-draft-294] Scheduled for refactor *@
+@* [v1-draft-295] Scheduled for refactor *@
+@* [v1-draft-296] Scheduled for refactor *@
+@* [v1-draft-297] Scheduled for refactor *@
+@* [v1-draft-298] Scheduled for refactor *@
+@* [v1-draft-299] Scheduled for refactor *@
+@* [v1-draft-300] Scheduled for refactor *@
+@* [v1-draft-301] Scheduled for refactor *@
+@* [v1-draft-302] Scheduled for refactor *@
+@* [v1-draft-303] Scheduled for refactor *@
+@* [v1-draft-304] Scheduled for refactor *@
+@* [v1-draft-305] Scheduled for refactor *@
+@* [v1-draft-306] Scheduled for refactor *@
+@* [v1-draft-307] Scheduled for refactor *@
+@* [v1-draft-308] Scheduled for refactor *@
+@* [v1-draft-309] Scheduled for refactor *@
+@* [v1-draft-310] Scheduled for refactor *@
+@* [v1-draft-311] Scheduled for refactor *@
+@* [v1-draft-312] Scheduled for refactor *@
+@* [v1-draft-313] Scheduled for refactor *@
+@* [v1-draft-314] Scheduled for refactor *@
+@* [v1-draft-315] Scheduled for refactor *@
+@* [v1-draft-316] Scheduled for refactor *@
+@* [v1-draft-317] Scheduled for refactor *@
+@* [v1-draft-318] Scheduled for refactor *@
+@* [v1-draft-319] Scheduled for refactor *@
+@* [v1-draft-320] Scheduled for refactor *@
+@* [v1-draft-321] Scheduled for refactor *@
+@* [v1-draft-322] Scheduled for refactor *@
+@* [v1-draft-323] Scheduled for refactor *@
+@* [v1-draft-324] Scheduled for refactor *@
+@* [v1-draft-325] Scheduled for refactor *@
+@* [v1-draft-326] Scheduled for refactor *@
+@* [v1-draft-327] Scheduled for refactor *@
+@* [v1-draft-328] Scheduled for refactor *@
+@* [v1-draft-329] Scheduled for refactor *@
+@* [v1-draft-330] Scheduled for refactor *@
+@* [v1-draft-331] Scheduled for refactor *@
+@* [v1-draft-332] Scheduled for refactor *@
+@* [v1-draft-333] Scheduled for refactor *@
+@* [v1-draft-334] Scheduled for refactor *@
+@* [v1-draft-335] Scheduled for refactor *@
+@* [v1-draft-336] Scheduled for refactor *@
+@* [v1-draft-337] Scheduled for refactor *@
+@* [v1-draft-338] Scheduled for refactor *@
+@* [v1-draft-339] Scheduled for refactor *@
+@* [v1-draft-340] Scheduled for refactor *@
+@* [v1-draft-341] Scheduled for refactor *@
+@* [v1-draft-342] Scheduled for refactor *@
+@* [v1-draft-343] Scheduled for refactor *@
+@* [v1-draft-344] Scheduled for refactor *@
+@* [v1-draft-345] Scheduled for refactor *@
+@* [v1-draft-346] Scheduled for refactor *@
+@* [v1-draft-347] Scheduled for refactor *@
+@* [v1-draft-348] Scheduled for refactor *@
+@* [v1-draft-349] Scheduled for refactor *@
+@* [v1-draft-350] Scheduled for refactor *@
