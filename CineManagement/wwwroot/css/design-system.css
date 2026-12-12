@@ -1,0 +1,666 @@
+/* ==========================================================================
+   CineManagement (CineStar Cinema) — Unified Design System v1.0
+   Inspired by IMAX, AMC, Alamo Drafthouse, Letterboxd & CGV
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Brand & Semantic Palette
+     ------------------------------------------------------------------------ */
+  --cm-primary: #E11D48;            /* Cinema Crimson */
+  --cm-primary-hover: #BE123C;
+  --cm-primary-soft: rgba(225, 29, 72, 0.14);
+  --cm-primary-border: rgba(225, 29, 72, 0.35);
+
+  --cm-gold: #F59E0B;               /* Spotlight Gold (VIP / IMAX / Ratings) */
+  --cm-gold-hover: #D97706;
+  --cm-gold-soft: rgba(245, 158, 11, 0.14);
+  --cm-gold-border: rgba(245, 158, 11, 0.35);
+
+  --cm-success: #10B981;
+  --cm-success-hover: #059669;
+  --cm-success-soft: rgba(16, 185, 129, 0.14);
+
+  --cm-sweetbox: #A855F7;
+  --cm-sweetbox-soft: rgba(168, 85, 247, 0.16);
+
+  --cm-info: #38BDF8;
+  --cm-info-soft: rgba(56, 189, 248, 0.14);
+
+  --cm-warning: #F59E0B;
+  --cm-danger: #EF4444;
+  --cm-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* ------------------------------------------------------------------------
+     2. Customer Portal Theme (Bright Editorial Cinema)
+     ------------------------------------------------------------------------ */
+  --cm-bg-canvas: #F8F9FC;
+  --cm-bg-surface: #FFFFFF;
+  --cm-bg-card: #FFFFFF;
+  --cm-bg-card-hover: #F8FAFC;
+  --cm-bg-elevated: #F1F5F9;
+
+  --cm-border: #E2E8F0;
+  --cm-border-strong: #CBD5E1;
+
+  --cm-text-primary: #0F172A;
+  --cm-text-secondary: #334155;
+  --cm-text-muted: #64748B;
+
+  /* ------------------------------------------------------------------------
+     3. Admin Control Center & Staff POS Theme (Obsidian Sidebar + Light UI)
+     ------------------------------------------------------------------------ */
+  --cm-admin-bg: #F8FAFC;
+  --cm-admin-surface: #FFFFFF;
+  --cm-admin-surface-muted: #F1F5F9;
+  --cm-admin-border: #E2E8F0;
+  --cm-admin-border-strong: #CBD5E1;
+
+  --cm-admin-sidebar: #0C0E16;
+  --cm-admin-sidebar-end: #111524;
+  --cm-admin-sidebar-hover: rgba(255, 255, 255, 0.07);
+
+  --cm-admin-text: #0F172A;
+  --cm-admin-muted: #475569;
+  --cm-admin-subtle: #64748B;
+
+  /* ------------------------------------------------------------------------
+     4. Seat Map State Tokens
+     ------------------------------------------------------------------------ */
+  --cm-seat-standard: #334155;
+  --cm-seat-standard-border: #475569;
+  --cm-seat-vip: #B45309;
+  --cm-seat-vip-border: #F59E0B;
+  --cm-seat-sweetbox: #7E22CE;
+  --cm-seat-sweetbox-border: #C084FC;
+  --cm-seat-selected: #E11D48;
+  --cm-seat-selected-border: #FB7185;
+  --cm-seat-held: #F59E0B;
+  --cm-seat-sold: #1E293B;
+  --cm-seat-maintenance: #3F3F46;
+
+  /* ------------------------------------------------------------------------
+     5. Typography (Full Vietnamese Support)
+     ------------------------------------------------------------------------ */
+  --cm-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ------------------------------------------------------------------------
+     6. Spacing Scale
+     ------------------------------------------------------------------------ */
+  --cm-space-1: 0.25rem;
+  --cm-space-2: 0.5rem;
+  --cm-space-3: 0.75rem;
+  --cm-space-4: 1rem;
+  --cm-space-5: 1.25rem;
+  --cm-space-6: 1.5rem;
+  --cm-space-8: 2rem;
+  --cm-space-10: 2.5rem;
+  --cm-space-12: 3rem;
+
+  /* ------------------------------------------------------------------------
+     7. Border Radii
+     ------------------------------------------------------------------------ */
+  --cm-radius-sm: 6px;
+  --cm-radius-md: 10px;
+  --cm-radius-lg: 14px;
+  --cm-radius-xl: 18px;
+  --cm-radius-2xl: 24px;
+  --cm-radius-pill: 9999px;
+
+  /* ------------------------------------------------------------------------
+     8. Shadows & Glows (Layered Soft Editorial Shadows)
+     ------------------------------------------------------------------------ */
+  --cm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --cm-shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 10px 26px -6px rgba(15, 23, 42, 0.06);
+  --cm-shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 24px 48px -12px rgba(15, 23, 42, 0.08);
+  --cm-shadow-admin-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --cm-shadow-admin-hover: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
+  --cm-shadow-glow-primary: 0 8px 24px -4px rgba(225, 29, 72, 0.28);
+  --cm-shadow-glow-gold: 0 6px 18px -4px rgba(245, 158, 11, 0.28);
+
+  /* ------------------------------------------------------------------------
+     9. Motion & Transitions
+     ------------------------------------------------------------------------ */
+  --cm-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --cm-transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   Typography Utilities
+   ========================================================================== */
+.cm-mono {
+  font-family: var(--cm-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Focus ring for keyboard navigation */
+.cm-focus-ring:focus-visible {
+  outline: 2px solid var(--cm-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Age Rating Badges (P / K / T13 / T16 / T18)
+   ========================================================================== */
+.cm-badge-age {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--cm-radius-sm);
+  font-family: var(--cm-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.cm-badge-p {
+  background: #059669;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.cm-badge-k {
+  background: #0284C7;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.cm-badge-t13 {
+  background: #D97706;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.cm-badge-t16 {
+  background: #EA580C;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.cm-badge-t18 {
+  background: #E11D48;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   Cinema Format Badges (2D / 3D / IMAX)
+   ========================================================================== */
+.cm-badge-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--cm-radius-sm);
+  font-family: var(--cm-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.cm-badge-imax {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.38);
+}
+
+.cm-badge-3d {
+  background: rgba(15, 23, 42, 0.82);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.cm-badge-2d {
+  background: rgba(15, 23, 42, 0.78);
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================================================
+   Cinema Poster Card (2:3 Aspect Ratio)
+   ========================================================================== */
+.cm-poster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--cm-bg-card);
+  border: 1px solid var(--cm-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--cm-shadow-sm);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color var(--cm-transition-base),
+              box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cm-poster-card:hover {
+  transform: translateY(-6px);
+  border-color: #CBD5E1;
+  box-shadow: var(--cm-shadow-lg);
+}
+
+/* Staggered entrance for movie poster grids */
+@keyframes cmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cm-stagger-grid > * {
+  animation: cmFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cm-stagger-grid > *:nth-child(2) { animation-delay: 45ms; }
+.cm-stagger-grid > *:nth-child(3) { animation-delay: 90ms; }
+.cm-stagger-grid > *:nth-child(4) { animation-delay: 135ms; }
+.cm-stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
+.cm-stagger-grid > *:nth-child(6) { animation-delay: 225ms; }
+.cm-stagger-grid > *:nth-child(7) { animation-delay: 270ms; }
+.cm-stagger-grid > *:nth-child(8) { animation-delay: 315ms; }
+
+/* Full-bleed Editorial Spotlight Hero */
+.cm-hero-spotlight {
+  position: relative;
+  background: linear-gradient(135deg, #0F172A 0%, #1E1B2E 52%, #2B1321 100%);
+}
+
+/* Urgent Countdown (< 60s) */
+@keyframes cmUrgentPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.38);
+    border-color: rgba(225, 29, 72, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0);
+    border-color: rgba(225, 29, 72, 1);
+  }
+}
+
+.cm-countdown-urgent {
+  background: #FFF1F2 !important;
+  color: #BE123C !important;
+  animation: cmUrgentPulse 1.2s infinite;
+}
+
+/* Metallic / Crimson Cinema Pass Hairline */
+.cm-pass-accent {
+  height: 4px;
+  background: linear-gradient(90deg, #E11D48 0%, #F59E0B 50%, #E11D48 100%);
+}
+
+.cm-poster-frame {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: var(--cm-bg-surface);
+}
+
+.cm-poster-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cm-poster-card:hover .cm-poster-frame img {
+  transform: scale(1.04);
+}
+
+/* ==========================================================================
+   Curved Cinema Screen (2D Seat Map — Bright Editorial)
+   ========================================================================== */
+.cm-screen-arc {
+  position: relative;
+  width: 82%;
+  max-width: 560px;
+  height: 18px;
+  margin: 0 auto 2.5rem;
+  border-top: 4px solid #0F172A;
+  border-radius: 50% / 100% 100% 0 0;
+  box-shadow: 0 -8px 22px rgba(15, 23, 42, 0.12);
+}
+
+.cm-screen-arc::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 6%;
+  right: 6%;
+  height: 48px;
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.07) 0%, rgba(15, 23, 42, 0.02) 55%, transparent 100%);
+  pointer-events: none;
+  border-radius: 50% 50% 0 0 / 12px 12px 0 0;
+}
+
+.cm-screen-arc::after {
+  content: 'MÀN HÌNH CHIẾU';
+  display: block;
+  text-align: center;
+  margin-top: 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--cm-text-muted);
+}
+
+/* ==========================================================================
+   Digital Ticket Stub (White Boarding-Pass Cinema Stub)
+   ========================================================================== */
+.cm-ticket-stub {
+  position: relative;
+  background: var(--cm-bg-card);
+  border: 1px solid var(--cm-border);
+  border-radius: var(--cm-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--cm-shadow-md);
+}
+
+.cm-ticket-perforation {
+  position: relative;
+  border-top: 2px dashed #CBD5E1;
+}
+
+.cm-ticket-perforation::before,
+.cm-ticket-perforation::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cm-bg-canvas);
+  border: 1px solid var(--cm-border);
+}
+
+.cm-ticket-perforation::before {
+  left: -12px;
+}
+
+.cm-ticket-perforation::after {
+  right: -12px;
+}
+
+/* ==========================================================================
+   High-Contrast QR Surface (Always Pure White for Reliable Scanning)
+   ========================================================================== */
+.cm-qr-surface {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF !important;
+  color: #09090B !important;
+  padding: 0.75rem;
+  border-radius: var(--cm-radius-lg);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.cm-qr-surface img,
+.cm-qr-surface canvas,
+.cm-qr-surface svg {
+  display: block;
+  background: #FFFFFF;
+}
+
+/* ==========================================================================
+   Unified Customer Scrollbar (Light Editorial)
+   ========================================================================== */
+.cm-customer-body {
+  background-color: var(--cm-bg-canvas);
+  color: var(--cm-text-primary);
+  font-family: var(--cm-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cm-customer-body ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.cm-customer-body ::-webkit-scrollbar-track {
+  background: var(--cm-bg-canvas);
+}
+
+.cm-customer-body ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: var(--cm-radius-pill);
+}
+
+.cm-customer-body ::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ==========================================================================
+   Unified Admin Control Center & Staff Counter POS Shell
+   ========================================================================== */
+.cm-admin-body {
+  background-color: var(--cm-admin-bg);
+  color: var(--cm-admin-text);
+  font-family: var(--cm-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cm-admin-body :focus-visible {
+  outline: 2px solid #0F172A;
+  outline-offset: 2px;
+}
+
+.cm-admin-body .kpi-value,
+.cm-admin-body .font-mono-num {
+  font-family: var(--cm-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.cm-admin-body .admin-card,
+.cm-admin-body .stat-card,
+.cm-admin-body .table-container {
+  background: var(--cm-admin-surface);
+  border: 1px solid var(--cm-admin-border) !important;
+  border-radius: var(--cm-radius-md) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+
+.cm-admin-body .table-container {
+  padding: 1.15rem 1.25rem;
+}
+
+.cm-admin-body .admin-kpi-card {
+  background: var(--cm-admin-surface);
+  border: 1px solid var(--cm-admin-border);
+  border-radius: var(--cm-radius-md);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: border-color var(--cm-transition-fast);
+}
+
+.cm-admin-body .admin-kpi-card:hover {
+  border-color: var(--cm-admin-border-strong);
+}
+
+.cm-admin-body .table thead th {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cm-admin-subtle);
+  background-color: var(--cm-admin-bg);
+  border-bottom: 1px solid var(--cm-admin-border);
+  padding: 0.65rem 0.875rem;
+  white-space: nowrap;
+}
+
+.cm-admin-body .table tbody td {
+  border-color: #F1F5F9;
+  padding: 0.65rem 0.875rem;
+  vertical-align: middle;
+}
+
+.cm-admin-body .table-hover tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+.cm-admin-body .btn {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color var(--cm-transition-fast),
+              border-color var(--cm-transition-fast),
+              color var(--cm-transition-fast);
+}
+
+.cm-admin-body .btn-primary {
+  background-color: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+}
+
+.cm-admin-body .btn-primary:hover,
+.cm-admin-body .btn-primary:focus {
+  background-color: #1E293B;
+  border-color: #1E293B;
+  color: #FFFFFF;
+}
+
+.cm-admin-body .btn-outline-secondary {
+  border-color: var(--cm-admin-border);
+  color: var(--cm-admin-muted);
+}
+
+.cm-admin-body .btn-outline-secondary:hover {
+  background-color: var(--cm-admin-surface-muted);
+  border-color: var(--cm-admin-border-strong);
+  color: var(--cm-admin-text);
+}
+.cm-admin-body .btn-primary:focus {
+  background-color: var(--cm-primary-hover);
+  border-color: var(--cm-primary-hover);
+}
+
+.cm-admin-body .form-control,
+.cm-admin-body .form-select {
+  border-radius: var(--cm-radius-md);
+  border-color: var(--cm-admin-border-strong);
+  font-size: 0.9rem;
+}
+
+.cm-admin-body .form-control:focus,
+.cm-admin-body .form-select:focus {
+  border-color: var(--cm-primary);
+  box-shadow: 0 0 0 0.2rem rgba(225, 29, 72, 0.14);
+}
+
+.cm-admin-body .modal-content {
+  border: 1px solid var(--cm-admin-border);
+  border-radius: var(--cm-radius-xl);
+  box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.28);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Phase 3 Extensions: Stripe / Linear / Vercel Precision Admin & POS Polish
+   ========================================================================== */
+.cm-admin-body .card {
+  background: var(--cm-admin-surface);
+  border: 1px solid var(--cm-admin-border) !important;
+  border-radius: var(--cm-radius-lg) !important;
+  box-shadow: var(--cm-shadow-admin-sm) !important;
+}
+
+.cm-admin-body .card-header {
+  border-bottom: 1px solid var(--cm-admin-border);
+  font-weight: 700;
+}
+
+.cm-admin-body .card-footer {
+  border-top: 1px solid var(--cm-admin-border);
+}
+
+.cm-admin-body .input-group-text {
+  background-color: var(--cm-admin-bg);
+  border-color: var(--cm-admin-border-strong);
+  color: var(--cm-admin-muted);
+  font-weight: 600;
+}
+
+.cm-admin-body .badge {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Touch-friendly POS Navigation Pills (Square / Toast POS style) */
+.cm-admin-body .cm-pos-tab-bar,
+.cm-admin-body #posTab {
+  background: var(--cm-admin-surface) !important;
+  border: 1px solid var(--cm-admin-border);
+  padding: 0.35rem !important;
+  border-radius: var(--cm-radius-lg) !important;
+  gap: 0.35rem;
+}
+
+.cm-admin-body #posTab .nav-link {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--cm-radius-md) !important;
+  color: var(--cm-admin-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: all var(--cm-transition-fast);
+}
+
+.cm-admin-body #posTab .nav-link:hover {
+  background: var(--cm-admin-surface-muted);
+  color: var(--cm-admin-text);
+}
+
+.cm-admin-body #posTab .nav-link.active {
+  background: var(--cm-admin-sidebar) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px -4px rgba(12, 14, 22, 0.45);
+}
+
+.cm-admin-body #posTab .nav-link.active i {
+  color: #FB7185 !important;
+}
+
+.cm-pos-action-btn {
+  min-height: 50px;
+  font-size: 0.98rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+
+.cm-admin-body .border-dashed {
+  border-style: dashed !important;
+  border-color: var(--cm-admin-border-strong) !important;
+}
+
+.cm-admin-body .table-responsive {
+  border-radius: var(--cm-radius-md);
+}
