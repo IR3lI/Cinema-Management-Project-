@@ -19,7 +19,7 @@
     const statusDot = document.getElementById('cs-ollama-dot');
     const statusLabel = document.getElementById('cs-ollama-label');
 
-    const defaultGreeting = 'Chào bạn! Mình là trợ lý CineStar (Ollama). Mình có thể tìm phim đang chiếu, lịch chiếu theo rạp/giờ, combo bắp nước, mã giảm giá và hướng dẫn đặt vé.';
+    const defaultGreeting = 'Chào bạn! Mình là trợ lý CineStar. Mình có thể tìm phim đang chiếu, lịch chiếu theo rạp/giờ, combo bắp nước, mã giảm giá và hướng dẫn đặt vé.';
     const defaultChips = [
         'Phim nào được đánh giá cao nhất?',
         'Phim nào đang hot?',
@@ -89,7 +89,7 @@
                 statusLabel.textContent = 'Hoạt động';
             } else {
                 statusDot.classList.remove('online');
-                statusLabel.textContent = 'Chế độ tra cứu nhanh (Ollama chưa bật)';
+                statusLabel.textContent = 'Chế độ tra cứu nhanh';
             }
         } catch {
             statusDot.classList.remove('online');
